@@ -24,12 +24,52 @@ async function createTask(req, res) {
 
 async function getAllTasks(req,res) {
     try{
-        getallTask = await Task.findAll(req.body)
+        AllTasks = await Task.findAll(req.body)
         res.status(200).send({success:true,count:Task.length, data:Task});
     }
         catch(error){
             res.status(500).send({success:false,msg:"error"})
         
+    }
+}
+// create new funciton for get aLl tasks 
+async function findALLTasks(req,res){
+    try {
+
+        const allTasks = await Task.findAll()
+        res.status(200).send({ success: true, tasks:allTasks })
+
+         } catch (error) {
+        res.status(500).send({ success: false, msg: "Server Error" })
+
+    }
+
+}
+// Get task by ID
+async function getTaskById(req, res) {
+    try {
+        const { id } = req.params
+        const task = await Task.findOne({ where: { id: id } })
+
+        if (!task) {
+            return res.status(404).send({ success: false, msg: "Task not found" })
+        }
+
+        res.status(200).send({ success: true, task: task })
+
+    } catch (error) {
+        res.status(500).send({ success: false, msg: "Server Error" })
+    }
+}
+
+// Update task
+async function updateTask(req, res) {
+    try {
+        await Task.update(req.body, { where: {} })
+        res.status(200).send({ success: true, msg: "Task updated successfully" })
+
+    } catch (error) {
+        res.status(500).send({ success: false, msg: "Server Error" })
     }
 }
 
@@ -38,7 +78,10 @@ async function getAllTasks(req,res) {
 
 module.exports = {
     createTask,
-    getAllTasks
+    findALLTasks,
+    getAllTasks,
+    getTaskById,
+    updateTask
 }
 
 // {

@@ -4,7 +4,7 @@ const cors = require('cors')
 
 const dbconn = require('./config/db')
 
-const taskRouter = require('./routes/taskRoute')
+const taskRoute = require('./routes/taskRoute')
 const userRoute =require('./routes/userRoute')
 
 
@@ -15,13 +15,13 @@ const app = express()
 app.use(express.json())
 app.use(cors())
 
-app.use('/',(req,res)=>{
-    res.send("I am Server ")
-})
+// app.use('/',(req,res)=>{
+//     res.send("I am Server ")
+// })
 
-app.use('/tasks', taskRouter)
+app.use('/tasks', taskRoute)
 
-//app.use('/user', userRoute)
+app.use('/users',userRoute)
 
 app.listen(port,()=>{
     console.log(`server running on http://localhost:${port}`)
