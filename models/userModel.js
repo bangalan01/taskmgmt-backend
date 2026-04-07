@@ -7,13 +7,19 @@ const User = sequelize.define("User",{
         allowNull:false
     },
     email:{
-        type:DataTypes.STRING
+        type:DataTypes.STRING,
+         allowNull: false,
+        unique: true
     },
     password:{
-        type:DataTypes.STRING
+        type:DataTypes.STRING,
+        allowNull:false
     },
     contactNumber:{
         type:DataTypes.STRING
+    },
+    role:{type:DataTypes.ENUM('user','admin'),
+        defaultValue: 'user'
     }
 },{
     timestamps:true,

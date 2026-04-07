@@ -1,7 +1,7 @@
 const bcryptjs = require('bcryptjs')
 const User = require('../models/userModel')
 const jwt = require('jsonwebtoken')
-
+require ('dotenv').config()
 
 async function register(req, res) {
 const {name,email,password,contactNumber}=req.body
@@ -9,7 +9,7 @@ const {name,email,password,contactNumber}=req.body
     try{
         regUser = await User.findOne({where:{email:email}})
     
-      if(!regUser){
+      if(regUser){
       
         res.status(400).send({ msg: "email created already" })
       }else{
@@ -32,7 +32,7 @@ const {name,email,password,contactNumber}=req.body
 
 async function login(req, res){
     const {email,password} = req.body
-
+try{
    const alreadyUser = await User.findOne({where:{email:email}})
    console.log(alreadyUser)
 
@@ -44,12 +44,30 @@ async function login(req, res){
             res.status(400).send({msg:"Invalid Password"})
         }else{
             const ID = alreadyUser.id
-            const genToken = jwt.sign({ID:ID},"radhey",{expiresIn:"1hr"})
+            const role = alreadyUser.role
+            const genToken = jwt.sign({ID:ID},"khusi",{expiresIn:"1hr"})
             res.status(202).send({msg:"Login Successfull",token:genToken})
         }
+        }
+    }catch (error) {
+        res.status(500).send({ success: false, msg: "Server Error" })
     }
 }
 
+async function getUserInfo(req, res) {
+    try {
+        const ID = req.user.ID
+        const loggedUserInfo = await User.findByPk(ID, {
+            attributes: {
+                exclude: ["password"]
+            }
+        })
+        res.status(200).send({ user: loggedUserInfo, success: true })
+
+    } catch (error) {
+        res.status(500).send({ success: false, msg: "Server Error" })
+    }
+}
 
 async function getAllUsers(req,res) {
     try{
@@ -62,11 +80,42 @@ async function getAllUsers(req,res) {
     }
 }
 
+async function deleteUser(req, res) {
+    try {
+        const { user_ID  } = req.params
+        await User.destroy({ where: { id:user_ID } })
+        res.status(200).send({ success: true, msg: "User deleted successfully" })
+
+    } catch (error) {
+        res.status(500).send({ success: false, msg: "Server Error" })
+    }
+}
+
+async function updateUser(req, res) {
+    const user_ID = req.params.user_ID
+    const user = await User.findByPk(user_ID)
+
+    if (!user) {
+        res.status(400).send({ msg: "user not found" })
+    } else {
+        const hashPassword = req.body.password ? await bcryptjs.hash(req.body.password, await bcryptjs.genSalt(8)) : user.password
+        user.name = req.body.name || user.name
+        user.password = hashPassword
+        user.contactNumber = req.body.contactNumber || user.contactNumber
+        user.updateBy = req.user.ID
+
+        await user.save()
+        res.status(200).send({ msg: "User updated successfully", success: true })
+    }
+}
 
 
 
 module.exports ={
     register,
 getAllUsers,
-login
+login,
+getUserInfo,
+deleteUser,
+updateUser
 }

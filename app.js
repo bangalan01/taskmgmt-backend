@@ -3,9 +3,11 @@ require('dotenv').config()
 const cors = require('cors')
 
 const dbconn = require('./config/db')
+const association = require('./models/associations')
 
 const taskRoute = require('./routes/taskRoute')
 const userRoute =require('./routes/userRoute')
+const assignTaskRouter = require('./routes/assignTaskRoute')
 
 
 
@@ -22,6 +24,8 @@ app.use(cors())
 app.use('/tasks', taskRoute)
 
 app.use('/users',userRoute)
+
+app.use('/assignTask',assignTaskRouter)
 
 app.listen(port,()=>{
     console.log(`server running on http://localhost:${port}`)
