@@ -33,16 +33,16 @@ async function createTask(req, res) {
 
 }
 // for get all tasks
-async function getAllTasks(req,res) {
-    try{
-        AllTasks = await Task.findAll(req.body)
-        res.status(200).send({success:true,count:Task.length, data:Task});
-    }
-        catch(error){
-            res.status(500).send({success:false,msg:"error"})
+// async function getAllTasks(req,res) {
+//     try{
+//         AllTasks = await Task.findAll()
+//         res.status(200).send({success:true,count:Task.length, data:Task});
+//     }
+//         catch(error){
+//             res.status(500).send({success:false,msg:"error"})
         
-    }
-}
+//     }
+// }
 // create new funciton for get aLl tasks 
 async function findALLTasks(req,res){
     try {

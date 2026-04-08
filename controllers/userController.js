@@ -3,8 +3,11 @@ const User = require('../models/userModel')
 const jwt = require('jsonwebtoken')
 require ('dotenv').config()
 
+const BASE_URL = 'http://localhost:5010/upload/'
+
 async function register(req, res) {
 const {name,email,password,contactNumber}=req.body
+const imgPATH =req.file ?  req.file.filename : null
 
     try{
         regUser = await User.findOne({where:{email:email}})
@@ -20,7 +23,8 @@ const {name,email,password,contactNumber}=req.body
                 name:name,
                 email:email,
                 password:hashPassword,
-                contactNumber:contactNumber
+                contactNumber:contactNumber,
+                img_path : imgPATH
             })
             res.status(200).send({ success: true, msg: "User registered successfully" })
         }
@@ -45,7 +49,7 @@ try{
         }else{
             const ID = alreadyUser.id
             const role = alreadyUser.role
-            const genToken = jwt.sign({ID:ID},"khusi",{expiresIn:"1hr"})
+            const genToken = jwt.sign({ ID: ID, role: role }, process.env.SECREAT_KEY, { expiresIn: "7d" })
             res.status(202).send({msg:"Login Successfull",token:genToken})
         }
         }

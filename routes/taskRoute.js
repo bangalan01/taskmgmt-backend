@@ -4,7 +4,7 @@ const {auth,admin}= require('../middleware/auth')
 
 const router = express.Router()
 
-router.post('/create', taskController.createTask)
+router.post('/create',auth,admin ,taskController.createTask)
 router.get("/getAllTasks",taskController.findALLTasks)
 router.get('/getTask/:task_id',taskController.getTaskById)
 router.put('/updateTaskByAdmin/:task_ID',auth,admin,taskController.updateTaskByAdmin)
